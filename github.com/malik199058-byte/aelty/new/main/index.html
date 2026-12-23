@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عائلتي</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui}
+body{margin:0;background:#eaf4ff}
+header{background:#4aa8ff;color:#fff;padding:16px;text-align:center;font-size:22px;font-weight:800;border-radius:0 0 20px 20px}
+.card{background:#fff;margin:14px;padding:16px;border-radius:18px;box-shadow:0 4px 14px #0001}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #ddd;font-size:16px}
+button{background:#4aa8ff;color:#fff;border:0;font-weight:800;cursor:pointer}
+.chat{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #eee;cursor:pointer}
+.avatar{width:48px;height:48px;border-radius:50%;background:#cfeaff;display:flex;align-items:center;justify-content:center;font-size:22px}
+#chatBox{height:55vh;overflow:auto;padding:10px}
+.msg{max-width:80%;padding:10px 13px;border-radius:16px;margin:6px 0;background:#fff;box-shadow:0 1px 4px #0001}
+.me{margin-right:auto;background:#4aa8ff;color:#fff}
+img.msgimg{max-width:100%;border-radius:12px}
+.hidden{display:none}
+.top{display:flex;justify-content:space-between;align-items:center}
+.small{font-size:13px;color:#888}
+</style>
+</head>
+<body>
+<header>💙 عائلتي</header>
+
+<div id="login" class="card">
+<h2 style="text-align:center">أهلاً بالعائلة ❤️</h2>
+<p style="text-align:center" class="small">كود العائلة الأولي: 1234</p>
+<input id="code" placeholder="كود العائلة">
+<input id="name" placeholder="اسمك">
+<button onclick="enter()">دخول</button>
+</div>
+
+<div id="main" class="hidden">
+<div class="card">
+<div class="top"><b id="welcome"></b><button onclick="logout()" style="width:auto;padding:8px 14px;background:#ff6b6b">خروج</button></div>
+<p class="small">دوس على أي محادثة لفتحها. كل محادثة خاصة.</p>
+<div id="list"></div>
+<button onclick="addPerson()">+ إضافة شخص</button>
+</div>
+</div>
+
+<div id="chatView" class="hidden">
+<div class="card">
+<div class="top"><button onclick="back()" style="width:auto">⬅ رجوع</button><b id="chatTitle"></b><span>🔒 خاص</span></div>
+<div id="chatBox"></div>
+<input type="file" id="imgInput" accept="image/*" class="hidden" onchange="sendImg(event)">
+<div style="display:flex;gap:6px"><input id="msgInput" placeholder="اكتب رسالة..." style="flex:1"><button onclick="document.getElementById('imgInput').click()" style="width:50px">📷</button><button onclick="sendMsg()" style="width:60px">إرسال</button></div>
+</div>
+</div>
+
+<script>
+let me=localStorage.getItem('aelty_name')||'';
+let people=JSON.parse(localStorage.getItem('aelty_people')||'["كروب العائلة 👨‍👩‍👧‍👦","أمي","أبي","أخي","أختي"]');
+let chats=JSON.parse(localStorage.getItem('aelty_chats')||'{}');
+let current='';
+function enter(){
+ if(document.getElementById('code').value!=='1234'){alert('الكود خطأ');return;}
+ me=document.getElementById('name').value.trim();
+ if(!me){alert('اكتب اسمك');return;}
+ localStorage.setItem('aelty_name',me); showMain();
+}
+function showMain(){
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('chatView').classList.add('hidden');
+ document.getElementById('main').classList.remove('hidden');
+ document.getElementById('welcome').textContent='هلا '+me+' 💙';
+ let h=''; people.forEach(p=>{let last=(chats[p]||[]).slice(-1)[0]; h+=`<div class="chat" onclick="openChat('${p}')"><div class="avatar">${p[0]}</div><div><b>${p}</b><div class="small">${last?last.text||'📷 صورة':'لا توجد رسائل بعد'}</div></div><span style="margin-right:auto">🔒</span></div>`});
+ document.getElementById('list').innerHTML=h;
+}
+function addPerson(){let n=prompt('اسم الشخص:'); if(n){people.push(n); localStorage.setItem('aelty_people',JSON.stringify(people)); showMain();}}
+function openChat(p){current=p; document.getElementById('main').classList.add('hidden'); document.getElementById('chatView').classList.remove('hidden'); document.getElementById('chatTitle').textContent=p; render();}
+function back(){showMain();}
+function render(){let box=document.getElementById('chatBox'); box.innerHTML=''; (chats[current]||[]).forEach(m=>{let d=document.createElement('div'); d.className='msg'+(m.from===me?' me':''); d.innerHTML=(m.img?`<img class="msgimg" src="${m.img}">`:'')+(m.text||'')+`<div class="small" style="color:inherit;opacity:.7">${m.from}</div>`; box.appendChild(d);}); box.scrollTop=box.scrollHeight;}
+function save(){localStorage.setItem('aelty_chats',JSON.stringify(chats));}
+function sendMsg(){let v=document.getElementById('msgInput').value.trim(); if(!v)return; if(!chats[current])chats[current]=[]; chats[current].push({from:me,text:v}); save(); document.getElementById('msgInput').value=''; render();}
+function sendImg(e){let f=e.target.files[0]; if(!f)return; let r=new FileReader(); r.onload=()=>{if(!chats[current])chats[current]=[]; chats[current].push({from:me,img:r.result,text:''}); save(); render();}; r.readAsDataURL(f);}
+function logout(){localStorage.removeItem('aelty_name'); location.reload();}
+if(me){showMain();}
+</script>
+</body>
+</html>
